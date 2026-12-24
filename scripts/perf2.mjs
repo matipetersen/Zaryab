@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox'] });
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 await p.addInitScript(() => { window.__fast = true; });
 const fps = async (label, ms = 2500) => { const r = await p.evaluate(ms => new Promise(res => { let n = 0, t0 = performance.now(); const f = t => { n++; if (t - t0 < ms) requestAnimationFrame(f); else res(+(n * 1000 / (t - t0)).toFixed(1)); }; requestAnimationFrame(f); }), ms); console.log(label.padEnd(22), r, 'fps'); };

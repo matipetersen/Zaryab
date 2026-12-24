@@ -1,8 +1,9 @@
 // La carrera por los fragmentos: otras facciones buscan el mismo fragmento que la compañía.
 // Cada rival camina por los caminos de la ciudad hasta el barrio del próximo fragmento y, cuando ese capítulo
 // ya se puede jugar, se pone a excavar. Si termina antes que la compañía, «llega primero»: no se queda con el
-// fragmento (la historia sigue igual), pero gana fuerza en la ciudad y les cobra algo. Las marcas `rival_<frag>`
-// quedan para que, más adelante, cada capítulo pueda arrancar distinto según quién llegó antes.
+// fragmento (sigue adentro, con su dios), pero gana fuerza en la ciudad y les cobra algo. Con la marca `rival_<frag>_<facción>`
+// el capítulo arranca con su gente acampada en el lugar (story/rivales.ts), y mientras cavan hay misiones para frenarlos
+// (world/rivalQuests.ts).
 import type { Campaign } from '../state';
 import { has } from '../state';
 import { ROADS, DISTRICT_BY_ID } from './districts';
@@ -109,7 +110,8 @@ export function rivalsDay(c: Campaign): string[] {
     if (!inRace(c, r, f)) continue; const s = c.rivals[r];
     if (s.at !== f.district) { s.step++; if (s.step >= STEP_DAYS) { s.step = 0; const p = route(s.at, f.district); s.at = p[1] ?? s.at; } continue; }
     if (!fragOpen(c, f)) continue; // ya están ahí, pero todavía no saben dónde cavar
-    s.prog = Math.min(100, s.prog + rate(c, r) * (0.3 + 1.4 * Math.random())); // días buenos y días malos: no siempre gana el más rápido
+    const p0 = s.prog; s.prog = Math.min(100, s.prog + rate(c, r) * (0.3 + 1.4 * Math.random())); // días buenos y días malos: no siempre gana el más rápido
+    if (p0 < HIT_MIN_PROG && s.prog >= HIT_MIN_PROG && s.prog < 100 && !has(c, `golpe_${f.id}_${r}`)) out.push(`${RIVALS[r].short} ya cava en ${DISTRICT_BY_ID[f.district].name}. Alguien en el barrio sabe cómo frenarlo: hay una misión nueva.`);
     if (s.prog >= 100) { out.push(arrive(c, r, f)); break; }
   }
   return out;
@@ -123,6 +125,8 @@ export function setback(c: Campaign, r: RivalId, n: number): string | null {
 
 /** Espiar a los rivales: con información fresca se ve el avance exacto y cuánto les falta. */
 export const INTEL_COST = 2;
+/** Avance desde el que hay algo que sabotear: aparece la misión para frenar al rival (world/rivalQuests.ts). */
+export const HIT_MIN_PROG = 10;
 /** Espiar: se ve el avance exacto y, de paso, los informantes le venden a Thay un mapa falso. */
 export function spy(c: Campaign): string {
   c.rumors -= INTEL_COST; c.rivalIntel = c.day; const sb = setback(c, 'thay', 15);

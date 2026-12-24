@@ -7,6 +7,8 @@ import { CAP7, CAP8, CAP9, CAP10, CAP11, CAP12, CAP13 } from '../story/acts';
 import { ACT2 } from './act2quests';
 import { DEEP } from './quests_deep';
 import { NIVEL, NIVEL_AT } from '../story/nivel';
+import { RIVAL_QUEST, rivalOpening } from '../story/rivales';
+import { RIVAL_QUESTS } from './rivalQuests';
 import { CYRIC } from '../story/integra';
 import { MAUNATOR } from '../story/maunator';
 import { CAP0, CAP1, CAP2, CAP3, CAP4, CAP5 } from '../story/script';
@@ -245,6 +247,9 @@ for (const q of QUESTS) if (DEEP[q.id]) q.script = DEEP[q.id];
 const beforeDone = (arr: Node[], add: Node[] | undefined) => { if (!add?.length) return arr; const i = arr.map((n, k) => n.t === 'fx' && (n.e?.flags ?? []).some(f => /^cap\d+_done$/.test(f)) ? k : -1).filter(k => k >= 0).pop(); const out = arr.slice(); if (i == null) out.push(...add); else out.splice(i, 0, ...add); return out; };
 const atTitle = (arr: Node[], title: string, add: Node[]) => { const i = arr.findIndex(n => n.t === 'chapter' && n.title === title); if (i < 0) return beforeDone(arr, add); const out = arr.slice(); out.splice(i, 0, ...add); return out; };
 for (const q of QUESTS) if (q.kind === 'main') q.script = NIVEL_AT[q.id] ? atTitle(q.script, NIVEL_AT[q.id], NIVEL[q.id] ?? []) : beforeDone(q.script, NIVEL[q.id]);
+// carrera por los fragmentos: si un rival llegó primero, el capítulo arranca con su gente en el lugar (después del título)
+for (const [frag, qid] of Object.entries(RIVAL_QUEST)) { const q = QUESTS.find(x => x.id === qid); if (!q) continue; const i = q.script.findIndex(n => n.t === 'chapter'); q.script = [...q.script.slice(0, i + 1), ...rivalOpening(frag), ...q.script.slice(i + 1)]; }
+QUESTS.push(...RIVAL_QUESTS); // golpes contra los rivales de la carrera (aparecen mientras cavan)
 const RETIRED = new Set(['s_khush', 's_libro', 's_espejo', 'm_ladron', 'm_inq', 'f_motin', 'f_impuesto', 'f_hereje']);
 for (let i = QUESTS.length - 1; i >= 0; i--) if (RETIRED.has(QUESTS[i].id)) QUESTS.splice(i, 1);
 export const QUEST_BY_ID = Object.fromEntries(QUESTS.map(q => [q.id, q]));

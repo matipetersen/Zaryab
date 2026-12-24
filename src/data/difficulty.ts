@@ -1,6 +1,7 @@
 import type { Encounter } from './maps';
 import { levelScale } from './progression';
 import CAL from './difficulty.cal.json';
+import { RIVAL_DESIGN_LVL } from './rivalEnc';
 
 /** Nivel de diseño de cada combate: con un grupo de ese nivel, sin ayudas y con el bot de pruebas, se gana ≈ 50 %. */
 export const DESIGN_LVL: Record<string, number> = {
@@ -10,6 +11,7 @@ export const DESIGN_LVL: Record<string, number> = {
   coloso: 4, tigre: 5, asalto: 8,
   revuelta_orden: 6, revuelta_pueblo: 6, revuelta_sombra: 6, cementerio: 7, dahhak_final: 7,
   varreth: 8, d4_defensa: 8, marid: 9, al_mazhar: 10, gusano: 11, huida_mina: 11, razul_final: 13, eclipse: 15,
+  ...RIVAL_DESIGN_LVL, // la gente de una facción rival acampada en el lugar del fragmento (rv_<fragmento>_<facción>)
 };
 /** Combates que no se miden por victoria (duelo perdido, objetivos, huida): no se calibran. */
 export const NO_CAL = new Set(['huida_mina', 'gusano_caza', 'torneo', 'cubo_maunator', 'tuneles_a', 'tuneles_b', 'kethras_quemarropa']);

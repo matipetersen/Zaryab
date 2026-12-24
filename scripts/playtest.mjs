@@ -1,7 +1,7 @@
 // Prueba de humo del UI: juega un combate completo con clics reales sobre el canvas.
 import { chromium } from 'playwright-core';
 const enc = process.argv[2] || 'linyera'; const shotDir = process.argv[3] || '/tmp';
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 860 } });
 const errs = []; page.on('pageerror', e => errs.push('PAGEERR ' + e.message)); page.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
 await page.goto(`http://127.0.0.1:5173/?battle=${enc}`); await page.waitForTimeout(1500);

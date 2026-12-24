@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox'] });
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 for (const vp of [{ width: 1280, height: 760 }, { width: 844, height: 390 }]) {
 const ctx = await b.newContext({ viewport: vp, hasTouch: vp.width < 900, deviceScaleFactor: vp.width < 900 ? 2 : 1 }); const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));

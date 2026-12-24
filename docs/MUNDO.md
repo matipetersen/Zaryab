@@ -33,11 +33,13 @@ Desde la caída del Capitolio (Cap. V) hasta Razul (Cap. XII), otras tres faccio
 - **Movimiento:** cada rival avanza un barrio por día por los caminos del mapa hasta el lugar del fragmento.
 - **Excavación:** empieza recién cuando la compañía ya puede jugar ese capítulo; cada día avanza su velocidad × (0,3–1,7) al azar.
 - **Llegar primero:** si un rival llega a 100 antes de que la compañía empiece el capítulo, gana fuerza (+15 % de velocidad), toma un barrio del frente y cobra: Conclave +2 Alerta; Culto −4 PF; Thay −2 rumores y −20 PO. Queda la marca `rival_<frag>` y `rival_<frag>_<facción>`. **El fragmento y el capítulo no cambian** (las variantes de capítulo serían la siguiente etapa).
+- **Si llega primero, el capítulo cambia** (`src/story/rivales.ts`): arranca con la gente de esa facción acampada en la entrada (mapa propio: templo, Jardín, cementerio, dunas o Plaza). No se llevaron el fragmento —sigue adentro, con su dios—, pero sí lo que arrancaron alrededor. Tres salidas: **echarlos** (combate `rv_<fragmento>_<facción>`; si ganan recuperan lo que les cobró y el rival pierde la fuerza ganada), **la salida de la facción** (Conclave: hacerse pasar por enviados del Vizir, Engaño 16; Culto: decirles la verdad sobre Dahhak, Religión 16, +2 seguidores; Thay: comprarles el lugar, Persuasión 15 y 30 PO) o **rodearlos** (Sigilo 15). Las dos últimas no recuperan nada y, si fallan, terminan en combate.
+- **Misiones para frenarlos** (`src/world/rivalQuests.ts`): mientras una facción cava (avance ≥ 10), en el barrio del fragmento aparece una misión de un día, una por facción y fragmento. Pelear quita 30 de avance (38 al Culto); la salida por habilidad, 20 (25 al Culto): Conclave, quemar los permisos (Sigilo 15); Culto, liberar a los cargadores (Intimidación 15); Thay, venderle un mapa falso a Kethras (Engaño 15, y encima paga 15 PO). El Diario avisa cuando aparece.
 - **En el mapa:** fichas de cada rival, su ruta punteada, el ◆ del fragmento en disputa y una franja con el avance (aproximado; exacto por dos días si se espía por 2 rumores).
 
 ### Simulación (`npm run sim:rivales`)
 
-Juega campañas día por día con el mundo real (frentes, errantes, Alerta) y cinco ritmos de jugador. Resultado de referencia (600 partidas por ritmo):
+Juega campañas día por día con el mundo real (frentes, errantes, Alerta) y siete ritmos de jugador (las misiones de golpe se modelan como un día de trabajo: pelea en dos de cada tres, prueba de habilidad en el resto). Resultado de referencia (600 partidas por ritmo):
 
 | Ritmo | Días libres entre capítulos | Llegadas rivales por partida | Partidas sin ninguna |
 |---|---|---|---|
@@ -45,9 +47,11 @@ Juega campañas día por día con el mundo real (frentes, errantes, Alerta) y ci
 | normal | ~4 | 0,06 | 95 % |
 | explorador | ~7 | 1,49 | 25 % |
 | atento (como explorador, pero caza, refuerza y espía) | ~7 | 0,83 | 45 % |
-| lento | ~11 | 4,7 | 0 % |
+| explorador que hace las misiones de golpe | ~7 | 0,23 | 81 % |
+| atento que hace las misiones de golpe | ~7 | 0,04 | 96 % |
+| lento | ~11 | 4,8 | 0 % |
 
-Reparto entre facciones (explorador): Conclave ~10 %, Culto ~50 %, Thay ~40 %. El Culto es el más difícil de frenar porque domina pocos barrios y deja pocos errantes.
+Reparto entre facciones (explorador): Conclave ~10 %, Culto ~50 %, Thay ~40 %. El Culto es el más difícil de frenar porque domina pocos barrios y deja pocos errantes: por eso sus misiones de golpe le quitan más avance.
 
 ## Archivos
 `src/world/{pois,bonds,world,events}.ts`, `src/state.ts` (campos `phase, eclipseDay, found, bond, poiCd, front, roamers`; efectos `eclipse, fe, rumors, bond, found`), `src/ui/hubUI.ts`, `src/main.ts` (`passPhase`, `forceEclipse`).

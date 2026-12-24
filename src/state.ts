@@ -9,6 +9,7 @@ import type { RivalId, RivalState } from './world/rivals';
 export interface Grant { weapons?: Weapon[]; removeWeapons?: string[]; abilities?: string[]; traits?: string[]; res?: Record<string, number> }
 export interface Effect {
   c?: number; d?: number; pf?: number; flags?: string[]; unflag?: string[];
+  /** Golpe a una facción rival de la carrera por los fragmentos: fuerza (victorias previas) y avance de excavación. */ rival?: { id: RivalId; power?: number; prog?: number };
   rep?: Record<string, number>; alert?: number; day?: number; follow?: string[]; build?: string[];
   grant?: Record<string, Grant>; gold?: number; food?: number; items?: Record<string, number>; recruits?: number; dead?: string[]; ruta?: Record<string, number>;
   /** Eco diferido: un evento (EVENTS[id]) que estalla dentro de `in` días como consecuencia de una decisión. */
@@ -111,6 +112,8 @@ export function applyEffect(c: Campaign, e?: Effect): string[] {
   if (e.eclipse) { c.eclipseDay = c.day + e.eclipse; for (const [id, at] of [['eclipse_aviso1', e.eclipse - 30], ['eclipse_aviso2', e.eclipse - 10], ['eclipse_llega', e.eclipse]] as const) c.ecos.push({ id, due: c.day + at }); out.push(`El Eclipse llegará en ${e.eclipse} días.`); }
   for (const [k, v] of Object.entries(e.chem ?? {})) c.chem[k] = Math.max(0, chemPoints(c.chem, k) + v);
   for (const [k, v] of Object.entries(e.arq ?? {})) c.arq[k] = (c.arq[k] ?? 0) + v;
+  if (e.rival) { const s = c.rivals?.[e.rival.id]; if (s) { if (e.rival.power) s.power = Math.max(0, s.power + e.rival.power); if (e.rival.prog) s.prog = Math.max(0, Math.min(100, s.prog + e.rival.prog)); }
+    const nm = { conclave: 'El Conclave', culto: 'El Culto', thay: 'Thay' }[e.rival.id]; if ((e.rival.power ?? 0) < 0 || (e.rival.prog ?? 0) < 0) out.push(`${nm} pierde fuerza en la carrera`); }
   if (e.gusano) { c.gusano.power = Math.max(0, Math.min(14, c.gusano.power + e.gusano)); out.push('El Gusano crece.'); }
   if (e.sacia) c.gusano.next = c.day + e.sacia;
   if (e.devora) {

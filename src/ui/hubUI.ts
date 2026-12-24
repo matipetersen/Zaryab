@@ -1,7 +1,8 @@
+import { canHit } from '../world/rivalQuests';
 import { h } from './dom';
 import { scrubSoul } from './scrub';
 import { DISTRICTS, ROADS, DISTRICT_BY_ID, type District } from '../world/districts';
-import { QUESTS, type QuestDef } from '../world/quests';
+import { QUESTS, QUEST_BY_ID, type QuestDef } from '../world/quests';
 import { BUILDINGS, RITOS } from '../world/buildings';
 import { ROLES, TRAITS, RITUALS, projection, sermon, recruit, ritual, setRole, type Role, type ActResult } from '../world/followers';
 import { MIRACLES, ABILITIES } from '../engine/abilities';
@@ -104,7 +105,7 @@ export class HubUI {
   }
   openRace() {
     const c = this.camp; ensureRivals(c); const f = currentFrag(c); const b = h('div', { class: 'res' });
-    b.append(h('p', { class: 'small lore' }, 'Otros también buscan los fragmentos. Cada facción camina por los caminos de la ciudad hasta el lugar y, cuando ustedes ya pueden ir, se pone a cavar. Si termina antes, no se queda con el fragmento, pero gana fuerza en la ciudad y les cobra algo. Abatir a sus errantes y reforzar los barrios que dominan frena al Conclave y al Culto; espiar los frena a Thay, porque sus informantes le venden un mapa falso. La Alerta alta ayuda al Conclave y el desorden en los barrios, a Thay.'));
+    b.append(h('p', { class: 'small lore' }, 'Otros también buscan los fragmentos. Cada facción camina por los caminos de la ciudad hasta el lugar y, cuando ustedes ya pueden ir, se pone a cavar. Si termina antes, no se queda con el fragmento, pero gana fuerza en la ciudad y les cobra algo. Abatir a sus errantes y reforzar los barrios que dominan frena al Conclave y al Culto; espiar los frena a Thay, porque sus informantes le venden un mapa falso. Mientras una facción cava, en el barrio del fragmento aparece una misión para frenarla (un día de trabajo); y si alguna llega primero, el capítulo arranca con su gente en el lugar: echarla les devuelve lo que les cobró. La Alerta alta ayuda al Conclave y el desorden en los barrios, a Thay.'));
     if (!f || !raceActive(c)) { b.append(h('div', { class: 'small' }, has(c, 'cap5_done') ? 'Ya no queda fragmento en disputa.' : 'La carrera empieza cuando caiga el Capitolio (Capítulo V).')); this.openModal('Carrera por los fragmentos', b); return; }
     const who = claimedBy(c, f);
     b.append(h('div', { class: 'sec' }, `En disputa: ${f.name} · ${DISTRICT_BY_ID[f.district].name}`));
@@ -113,7 +114,8 @@ export class HubUI {
       const s = c.rivals[r]; const R = RIVALS[r];
       b.append(h('div', { class: 'jq' }, h('b', { style: { color: R.color } }, `${R.icon} ${R.name}`), h('div', { class: 'small lore' }, R.why),
         h('div', { class: 'small' }, `En ${DISTRICT_BY_ID[s.at]?.name ?? s.at} · ${band(c, r, f)}${s.power ? ` · fuerza +${s.power}` : ''}`),
-        s.wins.length ? h('div', { class: 'small', style: { color: 'var(--secondary)' } }, `Llegó primero a: ${s.wins.map(w => FRAGS.find(x => x.id === w)?.name ?? w).join(', ')}`) : null));
+        s.wins.length ? h('div', { class: 'small', style: { color: 'var(--secondary)' } }, `Llegó primero a: ${s.wins.map(w => FRAGS.find(x => x.id === w)?.name ?? w).join(', ')}`) : null,
+        canHit(c, f.id, r) ? h('div', { class: 'tag good' }, `⚔ Misión disponible en ${DISTRICT_BY_ID[f.district].name}: «${QUEST_BY_ID[`g_${f.id}_${r}`]?.title}»`) : has(c, `golpe_${f.id}_${r}`) ? h('div', { class: 'small' }, 'Ya lo frenaron una vez por este fragmento.') : null));
     }
     const fresh = intelFresh(c);
     b.append(h('div', { style: { marginTop: '10px' } }, fresh ? h('div', { class: 'tag good' }, 'Información fresca: ven el avance exacto (vale hoy y mañana).') :

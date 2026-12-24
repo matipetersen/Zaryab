@@ -259,6 +259,7 @@ Object.assign(MAPS, {
 });
 
 import { MAUNATOR_MAPS, CUBE } from './maunator';
+import { RIVAL_ENCOUNTERS } from './rivalEnc';
 export interface Wave { round: number; every?: number; until?: number; foes: string[]; note?: string }
 export interface Encounter { /** Emboscada: el bando indicado está sorprendido y pierde su primer turno. */ surprise?: 'party' | 'foes'; objective?: boolean; script?: string; goal?: { x: number; y: number }; goalMsg?: string; soft?: boolean; scaleWaves?: boolean; survive?: number; duel?: { rounds: number; party: string[] }; defense?: boolean; scale?: { hp?: number; atk?: number }; waves?: Wave[]; map: string; foes: { id: string; slot: number; suffix?: string }[]; ally?: { id: string; slot: number }[]; intro: string }
 /** Los slots son índices en el orden de lectura de los marcadores 'e' / 'a' del mapa. */
@@ -352,6 +353,7 @@ export const ENCOUNTERS: Record<string, Encounter> = {
 };
 
 Object.assign(MAPS, MAUNATOR_MAPS);
+Object.assign(ENCOUNTERS, RIVAL_ENCOUNTERS);
 // ───── «El Inventario de Maunator» ─────
 Object.assign(ENCOUNTERS, {
   cubo_maunator: { script: 'cubo', objective: true, soft: true, scale: { hp: 0.7, atk: -1 }, map: 'cubo_maunator', intro: 'El Cubo de Maunator: cuatro por cuatro habitaciones que se desplazan. Cada pocos minutos el suelo vibra seis segundos. Mantengan la cabeza fría: la alarma tiene que sonar tarde o temprano.',
@@ -416,8 +418,8 @@ shape('acueducto', (x, y, w, h) => (x < 5 || x > w - 6) && (y < 4 || y > h - 4) 
 // ---------- Posiciones de inicio ----------
 // Antes, en casi todos los mapas la compañía arrancaba abajo y los enemigos arriba: todos los combates se jugaban igual.
 // Ahora cada mapa tiene su planteo: entrar de costado, quedar rodeados, bajar desde arriba, emboscada en el campamento.
-// Quedan de frente los grandes jefes (Coloso, Dahhak, Al-Mazhar, Razul, el Simurg) y la barricada de Medinat: son una marcha hacia
-// el jefe y su dificultad está calibrada con ese planteo (probado: con otros, Dahhak bajaba de 40% a ~20% y el Simurg subía de 25% a ~80%).
+// Los grandes jefes también: cambiar el planteo mueve mucho la dificultad (Dahhak bajaba de 40% a ~20%, el Simurg subía de 25% a ~80%),
+// así que cada uno se volvió a calibrar con su planteo nuevo (difficulty.cal.json).
 type XY = [number, number];
 /** Recoloca los puntos de salida. `foes` va en orden de slot (el 0 suele ser el jefe). `waves` reemplaza las entradas de refuerzos. */
 function spawnAt(id: string, pcs: XY[], foes: XY[], waves?: XY[]) {
@@ -454,3 +456,15 @@ spawnAt('zoco', [[1, 5], [2, 5], [1, 6], [3, 6], [1, 7], [2, 7]], [[12, 4], [13,
 spawnAt('templo', [[4, 2], [6, 2], [9, 2], [11, 2], [5, 3], [10, 3]], [[5, 11], [10, 11], [7, 12], [4, 10], [11, 10]]);
 // Santuario: los toman en su propia casa, junto al altar; entran por las esquinas y los pasillos.
 spawnAt('santuario', [[5, 5], [10, 5], [5, 7], [10, 7], [7, 8], [8, 8]], [[4, 1], [1, 6], [14, 6], [3, 12], [12, 12], [11, 1]]);
+// Plaza (Coloso): la compañía queda en medio de la plaza; el Coloso y Dahhak bajan del Capitolio y los pilones los rodean.
+spawnAt('plaza', [[9, 11], [10, 11], [13, 11], [14, 11], [11, 12], [12, 12]], [[11, 4], [12, 5], [5, 3], [18, 3], [11, 9], [8, 15], [15, 15]]);
+// Iglesia: en medio de la nave; Dahhak se desenrolla en el ábside y sus nasnas salen por los pasillos laterales.
+spawnAt('iglesia', [[7, 9], [8, 9], [9, 9], [12, 9], [13, 9], [14, 9]], [[10, 3], [2, 7], [19, 7]]);
+// Cripta: entre el trono y los cantores, que les cierran la retirada.
+spawnAt('cripta', [[7, 8], [8, 8], [9, 8], [12, 8], [13, 8], [14, 8]], [[10, 3], [6, 13], [15, 13]]);
+// Ciudadela: se infiltran partidos en dos por los balcones de arriba; Razul los espera en el salón con sus inquisidores.
+spawnAt('ciudadela', [[5, 2], [6, 2], [7, 2], [14, 2], [15, 2], [16, 2]], [[10, 7], [5, 5], [16, 5], [8, 10], [13, 10]]);
+// Eclipse: la compañía llega por las dos alas; el Simurg ocupa el centro del cielo.
+spawnAt('eclipse', [[2, 8], [3, 8], [2, 10], [19, 8], [20, 8], [20, 10]], [[11, 5]]);
+// Medinat: en la plaza del mercado, entre las barricadas del norte y los que llegan por detrás.
+spawnAt('medinat', [[8, 9], [9, 9], [12, 9], [13, 9], [10, 11], [11, 11]], [[10, 3], [11, 3], [5, 4], [16, 4], [8, 4], [5, 13], [16, 13]]);

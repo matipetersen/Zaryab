@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox'] });
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const ctx = await b.newContext({ viewport: { width: 1280, height: 760 }, hasTouch: true }); const p = await ctx.newPage();
 await p.goto('http://127.0.0.1:5173/'); await p.waitForTimeout(800);
 await p.click('text=Nueva campaña'); await p.waitForTimeout(500);
